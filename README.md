@@ -4,7 +4,7 @@ Code for SlotWorld, an action-conditioned world model that represents every
 frame with a few object slots on the unit hypersphere and learns them jointly
 with their dynamics.
 
-[Project page](https://slotworld.github.io/) · [Hugging Face](https://huggingface.co/SlotWorld) · Paper (arXiv, coming soon)
+[Project page](https://slotworld.github.io/) | [Paper](https://arxiv.org/abs/2612.32619) | [Hugging Face](https://huggingface.co/SlotWorld)
 
 [![SlotWorld overview video](assets/overview.webp)](https://slotworld.github.io/static/video/overview.mp4)
 
@@ -246,13 +246,14 @@ reproduces:
 ## Citation
 
 ```bibtex
-@article{zhou2026slotworld,
-  title   = {SlotWorld: A Fast Object-Centric World Model
-             for Robot Learning},
-  author  = {Zhou, Liangguang and Ji, Charles Cheng and Zhou, Tianxing
-             and Pinto, Lerrel and Hansen, Nicklas and Guzey, Irmak},
-  journal = {arXiv preprint},
-  year    = {2026}
+@misc{zhou2026slotworld,
+      title={SlotWorld: A Fast Object-Centric World Model for Robot Learning},
+      author={Liangguang Zhou and Charles Cheng Ji and Tianxing Zhou and Lerrel Pinto and Nicklas Hansen and Irmak Guzey},
+      year={2026},
+      eprint={2612.32619},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2612.32619},
 }
 ```
 
