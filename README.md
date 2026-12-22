@@ -31,11 +31,9 @@ pip install -r requirements.txt
 This environment (Python 3.12, PyTorch 2.10, CUDA 12.8) covers training,
 evaluation, visualisation, the fast kernels and RL inside SlotWorld; the 3D
 code and the MuJoCo simulator baseline add the packages listed in their
-READMEs. The paper's timings were measured with PyTorch 2.11. The planning
-evaluation and behavior cloning pin simulator and baseline packages that
-conflict with each other, so each gets its own environment; see
-[`slotworld/scripts/PLANNING.md`](slotworld/scripts/PLANNING.md) and
-[`slotworld/bc/`](slotworld/bc/README.md).
+READMEs. The planning evaluation and behavior cloning each need their own
+environment; see [`slotworld/scripts/PLANNING.md`](slotworld/scripts/PLANNING.md)
+and [`slotworld/bc/`](slotworld/bc/README.md).
 
 All commands below are run from `slotworld/`.
 
@@ -157,17 +155,8 @@ validation loss improves (named by the 0-based epoch index), and
 `--resume last` continues a run. Weights & Biases logging is off unless
 `--wandb_project` is given.
 
-### Gradient guard
-
-`grad_guard` selects the gradient clip/skip rule. `legacy` clips every step at
-norm 1 and skips a step whose norm exceeds ten times the running average (and
-at least 10); this is the rule of the T-Pushing and Mug Grasping models.
-`adaptive` (the default) clips at `min(1, 2 x average)`, skips above ten times the
-average and forces a step after 20 skips. Each paper recipe sets the rule its
-model was trained with: `legacy` for `tpushing` and `grasp`, `adaptive` for
-`rope`, `sweep`, `airhockey` and the planning models. `legacy_rng_order`
-draws the decoder initialisation and the data order in the order those two
-models were trained with; their recipes set it.
+`grad_guard` selects how large gradients are clipped or skipped (`adaptive` by
+default). Each recipe sets the rule its model was trained with.
 
 ## Evaluation
 
@@ -180,8 +169,7 @@ python evaluate_image_metrics.py --run_dir output/slotworld_tpushing \
     --checkpoint output/slotworld_tpushing/best_loss/1919.pth --num_episodes 10
 ```
 
-Expected (paper, video-prediction table; 10 episodes, seed 42, one
-conditioning frame, bfloat16 on a GPU):
+Expected (10 episodes, one conditioning frame):
 
 | Recipe | Scored checkpoint | PSNR | SSIM | LPIPS |
 |---|---|---|---|---|
@@ -191,10 +179,7 @@ conditioning frame, bfloat16 on a GPU):
 | `sweep` | 500-epoch run | 30.20 | 0.902 | 0.105 |
 | `airhockey` | epoch index 3130 | 26.03 | 0.956 | 0.043 |
 
-Rows were scored either on the model's float images (T-Pushing) or on images
-rounded to 8 bits first (Mug Grasping; `--quantize_uint8`). Rounding changes
-LPIPS by up to 0.003 and PSNR by up to 0.01 dB; the GPU model changes PSNR by
-up to 0.04 dB (T-Pushing: 29.69 on an RTX A4000).
+Add `--quantize_uint8` for Mug Grasping, which was scored on 8-bit images.
 
 Air hockey is scored on the 72 x 128 table region with 10 conditioning
 frames, to the end of each rally; `scripts/eval_airhockey.py` makes the

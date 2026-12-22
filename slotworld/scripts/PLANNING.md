@@ -138,7 +138,7 @@ python scripts/planning_dinowm.py train --task pusht --out output/dinowm_pusht  
 ```
 
   The paper evaluates the final checkpoint (`epoch_0010.pth`; `epoch_0100.pth` on Granular). A rigid task takes
-  about 10-12 hours on one RTX 5090 (about 54k-59k updates per epoch); `--h5` reads a local copy of the dataset.
+  about 10-12 hours on one RTX 5090; `--h5` reads a local copy of the dataset.
 
 ### One case without the simulator
 
@@ -175,10 +175,8 @@ For the paper's cases, `planning_cases.py` writes files with these SHA-256 sums:
 ef180e2432ede0e7f0b47328605f6aec0679c3ae32ef3a675b4fddc3112264f2  data/planning_cases/reacher/goals.npz
 ```
 
-`goals.npz` holds the rendered Reacher goals; another OpenGL driver can give
-other pixels and so other goals. `cases.json` also stores simulator states,
-whose last digits can depend on the machine (they do on Cube, so its sum is not
-listed); this does not change the cases.
+`goals.npz` holds the rendered Reacher goals and can differ with another OpenGL
+driver.
 
 PushT and Cube train past the evaluated epochs, so for a run you trained
 yourself pass `output/slotworld_plan_pusht/epoch_0618.pth`
@@ -204,11 +202,8 @@ On Cube, 54 of the 150 goals hold at the start; on the other 96, SlotWorld
 solves 54.2%, DINO-WM 38.5% and LeWM 21.9%. Zero actions solve 58 Cube cases
 (38.7%) and random actions 40 (26.7%); random actions solve 1 Reacher case and
 zero actions no PushT case. The controls are simulator-only and give exactly
-these counts. CEM amplifies floating-point differences, so planning on another
-GPU or PyTorch build can change single cases (the plan of a case is the same
-between runs on one setup). The Cube simulator itself is not bitwise
-deterministic: replaying the same actions can move the final state by up to
-about 1e-4, which did not change any success in our checks.
+these counts. Single cases can change on another GPU or
+PyTorch build.
 
 The earlier-checkpoint table uses the same command, with `--checkpoint` set to
 an `epoch_XXXX.pth` file of the run and its own `--out` (for example

@@ -41,7 +41,7 @@ git -C third_party/patch_policy checkout 674b09d9de0a7ea6226583c13078b4685b35848
 export PATCH_POLICY_DIR=third_party/patch_policy   # the default; set it if the checkout lives elsewhere
 ```
 
-wandb is only imported by Patch Policy's `utils`; it is never initialised here. Headless rendering:
+Headless rendering:
 `MUJOCO_GL=egl PYOPENGL_PLATFORM=egl` (or `osmesa`), `SDL_VIDEODRIVER=dummy`. The simulators run in subprocesses
 started with `spawn`.
 
@@ -62,10 +62,10 @@ Demonstrations: `gaoyuezhou/patch-policy-datasets` on Hugging Face, revision `1b
 | `checkpoints/bc/blockpush_encoder/` | `last.pth` of the BlockPush SlotWorld model, `recipe.yaml` = `configs/bc/blockpush_encoder.yaml` |
 | `checkpoints/bc/{pusht,two_cube,blockpush}_policy.pt` | the trained policies behind the paper's numbers |
 
-The checkpoints above will be released at [huggingface.co/SlotWorld](https://huggingface.co/SlotWorld) (coming soon). The PushT encoder is the planning PushT model and can be
-retrained with `configs/paper/plan_pusht.yaml` (copy `recipe.yaml` and the epoch-618 checkpoint, saved as `last.pth`,
-from `output/slotworld_plan_pusht/` into `checkpoints/bc/pusht_encoder/`; see the planning README for keeping that
-epoch).
+The checkpoints above will be released at [huggingface.co/SlotWorld](https://huggingface.co/SlotWorld) (coming soon).
+The PushT encoder is the planning PushT model and can be retrained with `configs/paper/plan_pusht.yaml` (copy
+`recipe.yaml` and the epoch-618 checkpoint, saved as `last.pth`, from `output/slotworld_plan_pusht/` into
+`checkpoints/bc/pusht_encoder/`; the planning README says how to keep that epoch).
 
 The two-cube encoder can be retrained from the demonstrations, on the same episode split as the policy; copy
 `recipe.yaml` and `epoch_0170.pth` (saved as `last.pth`) from `output/slotworld_bc_two_cube/` into
@@ -85,8 +85,7 @@ demonstrations for the encoder nor the policy's training code is part of this re
 
 Every evaluation episode has its own simulator seed. VQ-BeT samples its action codes, so an evaluation also depends
 on the torch random state; `--torch-seed` fixes it (by default the generator is not reseeded). With 100
-episodes the standard error of a score is about 0.03 (coverage) or 0.08 (blocks placed), and repeated evaluations of
-one checkpoint vary by about that much.
+episodes the standard error of a score is about 0.03 (coverage) or 0.08 (blocks placed).
 
 **PushT.** Patch Policy's released `train_pusht_1gpu` recipe: 185 training / 21 validation demonstrations (seed-42
 permutation), batch 8, AdamW with learning rate 5.5e-5 and weight decay 2e-4, 400 epochs, 5-frame history, 5-command
@@ -99,8 +98,7 @@ python -m bc.pusht train --out output/bc/pusht
 python -m bc.pusht eval --policy output/bc/pusht/best.pth --seed 30000      # paper: 0.714 mean final coverage
 ```
 
-The paper's run selected epoch 400 (monitoring coverage 0.764); it scored 0.714 on seeds 30000-30099 (the paper's
-number; 23 % of episodes at coverage >= 0.95) and 0.707 on seeds 20000-20099.
+The paper's run selected epoch 400.
 
 **Two-cube stacking.** Patch Policy's `train_cube` recipe: batch 128 (gradient accumulation over 8 chunks of 16), AdamW
 5.5e-5 / 2e-4, 200 epochs, 5-frame history, 5-command chunks, action VQ-VAE with scale 500 fitted on all training
@@ -115,10 +113,7 @@ python -m bc.two_cube eval --policy output/bc/two_cube/best.pt --seed 20000     
 ```
 
 The paper's run selected epoch 60. Its two scores are 0.77 cubes placed on seeds 10000-10099, the episodes that selected
-the checkpoint (the number in the paper's table), and 0.63 on the held-out seeds 20000-20099. It loaded an action
-VQ-VAE fitted earlier with identical data, recipe and seed (`--action-vq`); a fresh fit gives a different random stream
-from there on. With action scale 500 every training action chunk of this run falls into one code pair of the VQ-VAE, so
-the policy's offset head alone sets the actions.
+the checkpoint (the number in the paper's table), and 0.63 on the held-out seeds 20000-20099.
 
 **BlockPush.** Only the evaluation of the trained policy is released. The policy was trained with Patch Policy's
 BlockPush recipe (two views encoded separately and concatenated, 3-frame history, one action per step, action scale 1,
@@ -129,10 +124,8 @@ batch 32 on 2 GPUs, learning rate 1e-4, no weight decay, 150 epochs). The paper'
 python -m bc.blockpush --policy checkpoints/bc/blockpush_policy.pt --seed 20000   # paper: 1.73 blocks placed
 ```
 
-Patch Policy's BlockPush reset also flips the layout with numpy's global generator, which the paper's evaluation left
-unseeded in the simulator processes, so its 1.73 cannot be replayed episode by episode. `bc/blockpush.py` seeds that
-generator with the episode seed as well, which makes its evaluations repeatable; scores on 100 episodes have a
-standard error of about 0.08.
+`bc/blockpush.py` also seeds the layout flip of Patch Policy's BlockPush reset, which the paper's evaluation left
+unseeded, so single episodes can differ from the paper's.
 
 ## Files
 

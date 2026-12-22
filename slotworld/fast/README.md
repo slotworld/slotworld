@@ -6,9 +6,9 @@ model, and the benchmark behind the throughput tables of the paper's appendix
 
 | File | What it is |
 |---|---|
-| `fast_dynamics.py` | `FastDynamics`: the dynamics step used for RL ("fp16, RL path"). fp16 weights, activations and residual stream; the Transformer GEMMs as one Triton kernel with fp16 accumulation and a fused bias/ReLU epilogue; the last layer only for the newest frame's tokens; `torch.compile`. |
-| `sw_bs1.py` | `FusedDynamics`: the dynamics step as 30 fused Triton kernels for any batch ("fused kernels"). LayerNorm fused into the QKV and FFN1 GEMMs, attention fused with its out-projection, split-K FFN2 with atomic residual adds, FiLM folded into the action MLP; fp32 residual stream, fp16 GEMMs with fp32 accumulation; programmatic dependent launch. |
-| `sw_decode.py` | `FusedDecoder`: the slot decoder in fused Triton kernels. Layer 0 as one small GEMM plus a precomputed position term, each transposed conv as four per-phase implicit GEMMs, and the last layer computing only the rows kept by the crop, with the heads, the softmax over slots and the composite in its epilogue. |
+| `fast_dynamics.py` | `FastDynamics`: the dynamics step used for RL ("fp16, RL path"). fp16 with one Triton kernel for the matrix products, and `torch.compile`. |
+| `sw_bs1.py` | `FusedDynamics`: the dynamics step as 30 fused Triton kernels for any batch ("fused kernels"). fp16 matrix products with fp32 accumulation. |
+| `sw_decode.py` | `FusedDecoder`: the slot decoder in fused Triton kernels. Computes only the rows kept by the crop. |
 | `load.py` | Loads the model from a run directory (`last.pth`, `recipe.yaml`) through `main.build_model`. |
 | `check_windows.json` | The 128 held-out test windows of the accuracy check, as (rally, frame) into the slot cache. |
 | `../scripts/benchmark_throughput.py` | Throughput sweep, accuracy check and FLOP count. |
@@ -57,8 +57,8 @@ script refuses a GPU that runs another process, since shared GPUs do not give co
 
 ## Expected results
 
-Throughput, environment steps per second, one RTX 5090 (paper, Table "Throughput by setting"; measured with torch 2.11
-and a Core Ultra 9 285K host; without CUDA graphs the small batches depend on the host CPU):
+Throughput, environment steps per second, one RTX 5090 (paper, Table "Throughput by setting", measured
+with torch 2.11):
 
 | Setting | 1 env | 8 | 64 | Peak (batch) |
 |---|---|---|---|---|
@@ -76,22 +76,15 @@ and a Core Ultra 9 285K host; without CUDA graphs the small batches depend on th
 | With decoding, fused kernels, CUDA graphs | 5,569 | 14.8k | 18.4k | 19.0k (128) |
 | With decoding, fp16 dynamics, fused decoder | 2,266 | 11.1k | 21.7k | 22.8k (256) |
 
-One call holds up to 65,536 environments without decoding (131,072 runs out of 32 GB).
+`--check`: the fused dynamics deviates from fp32 by 3.1e-6 on average, and the fused decoder reproduces the fp32 image at
+80.7 dB PSNR (87.4 dB with fp32 accumulation). The RL path's dynamics deviates by 1.3e-5 on average.
 
-`--check`: the fused dynamics deviates from fp32 by 3.1e-6 on average and 6.4e-5 at most (absolute, unit-norm slots),
-one window per call and all 128 in one call; the fused decoder reproduces the fp32 image at 80.7 dB PSNR with fp16
-accumulation (87.4 dB with fp32 accumulation). The atomic adds of `FusedDynamics` make its low bits vary from run to run.
-The RL path's dynamics deviates by 1.3e-5 on average and 3.0e-4 at most (on an RTX A4000); on GPUs older than compute
-capability 9.0 only this is checked.
-
-`--flops`: 1.0 GFLOP per dynamics step (40 slot tokens through 7 layers) and 11.3 GFLOP per decoded frame, at batch 1.
+`--flops`: 1.0 GFLOP per dynamics step and 11.3 GFLOP per decoded frame.
 
 ## Numbers from outside this code
 
-- **IWS and LPWM** in the paper's throughput tables were measured on the same GPU type with the same batch-doubling
-  protocol and their own code: [IWS](https://github.com/WangYixuan12/interactive_world_sim) (our fork of commit 3ba69b4,
-  which adds air hockey) in fp32, bf16 with `torch.compile`, and bf16 with CUDA graphs; LPWM (`taldatech/lpwm`, commit
-  4cf53c4) in fp32 as released. They need 68 (IWS) and 1,430 GFLOP (LPWM) per dynamics step. The wrappers are not
-  included, so the speedups over IWS and LPWM rely on the paper's numbers for them.
+- **IWS and LPWM** in the paper's throughput tables were measured on the same GPU type and with the same protocol, using
+  their own code: our fork of [IWS](https://github.com/WangYixuan12/interactive_world_sim) (commit 3ba69b4, with air
+  hockey added) and `taldatech/lpwm` (commit 4cf53c4). The wrappers are not included.
 - **In the browser**: the WebGPU numbers come from the interactive demo on the
   [project page](https://slotworld.github.io/), which is not part of this code.

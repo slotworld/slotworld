@@ -31,7 +31,7 @@ python -m airhockey.<module> --help
 
 The base requirements of the repository, plus a CUDA GPU with Triton (`fast/fast_dynamics.py`, the fp16 dynamics
 used by the trainer and the planner). The paper's timings and the expected results below are from one RTX 5090 with
-torch 2.11 (CUDA 12.8) and Triton 3.6; another GPU type or torch version gives close but not identical results.
+torch 2.11; other setups give close but not identical results.
 
 Artifacts (paths relative to `slotworld/`, each can be changed on the command line):
 
@@ -54,14 +54,12 @@ python -m airhockey.train_ppo --recipe configs/airhockey/ppo_slotworld.yaml --se
 ```
 
 One iteration plays 6 decisions of 4 frames in each of 4,096 rallies (98,304 environment steps) and then runs PPO
-(5 epochs of 4 minibatches). The saves fall on the iteration boundaries nearest 0.5, 1, 2, 4, 8, 16 and 32M steps
-(0.49, 0.98, 1.97, 4.03, 7.96, 16.02 and 32.05M). The run writes `metrics.jsonl` (losses, returns, event counts per
+(5 epochs of 4 minibatches). The saves are at about 0.5, 1, 2, 4, 8, 16 and
+32M steps. The run writes `metrics.jsonl` (losses, returns, event counts per
 iteration), `eval.jsonl` (100 validation rallies against a still and a random opponent, before and after training)
 and `policies/policy_<steps>M.pt`.
 
-The trainer is deterministic for a given seed, GPU type and software stack. On one RTX 5090 it runs at about
-145k environment steps per second: 4M steps in 29 s, 32M in 3.7 min of training time (the time column of
-`metrics.jsonl`; loading, compilation and evaluation are not counted).
+On one RTX 5090 it runs at about 145k environment steps per second: 4M steps in 29 s, 32M in 3.7 min.
 
 Expected at 32M steps (seed 0): against a still opponent 13 wins, 1 loss in 100 validation rallies; against a random
 opponent 42 wins, 1 loss.
@@ -94,13 +92,9 @@ python -m airhockey.judge --a planner --b output/airhockey/ppo_s0/policies/polic
     --games 50 --out output/airhockey/judge
 ```
 
-Expected: margin -0.28 (planner 4 goals, policy 11; the last row of the paper's planner table). 50 games leave a 95%
-interval of about +-0.27: with torch 2.10 the same command gave -0.16 (4 goals to 8). `--avoid 1.5` adds the term that
-keeps the puck away from the planner's own goal: +0.16 over 200 games (33 goals to 18, 100 games each with `--seed 2027`
-and `--seed 2028`). All games are searched in one batch, so 50 games need about 8 to 12 minutes on an RTX 5090.
-With `--games 1` the reported search time is that of one table: 57.6 ms in the paper, within the 67 ms of a decision. A
-plan starts from the state predicted for the next decision and its first action is played then; on the real table, where
-the search ran on a remote GPU, it was played two decisions later.
+Expected: margin -0.28 +- 0.27 over 50 games, about 10 minutes on an RTX 5090. `--avoid 1.5` adds a term that keeps the
+puck away from the planner's own goal; its margin is +0.16 over 200 games. With `--games 1` the reported search time is
+that of one table (57.6 ms in the paper, within the 67 ms of a decision).
 
 ## Deployment (perception and policy, no robot code)
 
@@ -135,8 +129,7 @@ it to arms:
 ## Simulator twin and simulator judge (`airhockey/sim/`)
 
 A MuJoCo Warp model of the real playing area (0.746 x 0.417 m; `sim/scene.py`) with constants fitted to the
-recordings (`python -m airhockey.sim.fit_table --out output/airhockey/sim/table_fit.json`): viscous drag 0.119/s from
-free slides, restitution 0.69 at the walls and 0.70 at the mallets, puck speed capped at 0.95 m/s. Extra requirements:
+recordings (`python -m airhockey.sim.fit_table --out output/airhockey/sim/table_fit.json`). Extra requirements:
 `pip install -r airhockey/sim/requirements.txt` (mujoco 3.17.0, mujoco-warp 3.17.0, warp-lang 1.18.0). The simulator
 policy reads the true state (puck and mallet histories and the possession timer); it is trained with the same recipe,
 schedule and saves:
@@ -146,9 +139,8 @@ python -m airhockey.sim.train_ppo --recipe configs/airhockey/ppo_sim.yaml --seed
     --save-steps 491520 983040 1966080 4030464 7962624 16023552 32047104 --out output/airhockey/ppo_sim
 ```
 
-32M steps take about 39 s on one RTX 5090. MuJoCo Warp is not bit-reproducible, so a rerun is a new sample of the
-same recipe. The simulator judge renders the simulated table with the look of the real camera, so that a SlotWorld
-policy reads latents encoded from those frames. Build the look file once (about 140 KB), then judge:
+32M steps take about 39 s on one RTX 5090. The simulator judge renders the simulated table with the look of the real camera, so that a SlotWorld
+policy reads latents encoded from those frames. Build the look file once, then judge:
 
 ```bash
 python -m airhockey.sim.build_look --out checkpoints/airhockey/sim/look.pt

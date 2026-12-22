@@ -38,7 +38,7 @@ Besides `requirements.txt`:
 
 | Package | Version used | For |
 |---|---|---|
-| torch | 2.10 (the core environment; the paper's runs used 2.11, CUDA 12.8) | everything (training and evaluation used bfloat16 autocast); the cloth row of the 3D table reproduces to the third decimal with either |
+| torch | 2.10 (the core environment; the paper's runs used 2.11, CUDA 12.8) | everything (training and evaluation used bfloat16 autocast) |
 | gsplat | 1.5.3 | rasterization in training (image loss) and evaluation; builds its CUDA kernels on first use |
 | lpips | 0.1.4 | image loss and LPIPS metric (VGG) |
 | opencv-python-headless | 5.1 | camera images and depth targets |
@@ -54,8 +54,6 @@ Clone it at the commit used for the paper and pass the checkout as `--authors_sr
 git clone https://github.com/jwang771/3d-world-simulator third_party/3d-world-simulator
 git -C third_party/3d-world-simulator checkout e17a08a20ce91561cfac6052410301c48a7a5456
 ```
-
-(Its code is the same at `fc80d4b`; `e17a08a` only adds the license.)
 
 ## Data
 
@@ -133,8 +131,6 @@ Expected results (all validation episodes; PSNR / LPIPS / Abs Rel / d < 1.25 / C
 | T-Pushing (`tpushing_continue`) | 22.67 / 0.290 / 0.034 / 0.963 / 5.00 | 23.51 / 0.310 / 0.020 / 0.987 / 4.39 |
 | Assembly (`assembly_continue`) | 22.79 / 0.297 / 0.063 / 0.942 / 3.12 | 21.63 / 0.440 / 0.072 / 0.941 / 2.98 |
 | Box packing (`box`) | 21.59 / 0.298 / 0.040 / 0.961 / 6.27 | 20.32 / 0.350 / 0.022 / 0.982 / 4.05 |
-
-The validation split has 10 episodes per task.
 
 Throughput (environment steps per second at the best number of parallel environments, bfloat16, `torch.compile`
 max-autotune with CUDA graphs, one RTX 5090; our model with random weights):
