@@ -1,5 +1,15 @@
 # SlotWorld: A Fast Object-Centric World Model for Robot Learning
 
+[Liangguang Zhou](https://stevenzhou04.github.io/)<sup>1,2,\*</sup>,
+[Charles Cheng Ji](https://charlesji.com)<sup>1,\*</sup>,
+[Tianxing Zhou](https://ztx2021.github.io/)<sup>1,2</sup>,
+[Lerrel Pinto](https://www.lerrelpinto.com/)<sup>1</sup>,
+[Nicklas Hansen](https://www.nicklashansen.com/)<sup>1,†</sup>,
+[Irmak Guzey](https://irmakguzey.github.io/)<sup>1,†</sup>
+
+<sup>1</sup>New York University, <sup>2</sup>Tsinghua University<br>
+<sup>\*</sup>Equal contribution, <sup>†</sup>Equal advising
+
 Code for SlotWorld, an action-conditioned world model that represents every
 frame with a few object slots on the unit hypersphere and learns them jointly
 with their dynamics.
