@@ -4,7 +4,11 @@ Code for SlotWorld, an action-conditioned world model that represents every
 frame with a few object slots on the unit hypersphere and learns them jointly
 with their dynamics.
 
-[Project page](https://slotworld.github.io/) · Paper (arXiv, coming soon)
+[Project page](https://slotworld.github.io/) · [Hugging Face](https://huggingface.co/SlotWorld) · Paper (arXiv, coming soon)
+
+[![SlotWorld overview video](assets/overview.webp)](https://slotworld.github.io/static/video/overview.mp4)
+
+*Click the preview to watch the [overview video](https://slotworld.github.io/static/video/overview.mp4) (3 min).*
 
 ## Install
 
@@ -104,7 +108,8 @@ The planning data (LeWM PushT, Cube and Reacher, and DINO-WM's Granular
 data) are downloaded and prepared as described in
 [`slotworld/scripts/PLANNING.md`](slotworld/scripts/PLANNING.md#data).
 
-Pretrained checkpoints of every paper model: download link coming soon. Keep
+Pretrained checkpoints will be released at
+[huggingface.co/SlotWorld](https://huggingface.co/SlotWorld) (coming soon). Keep
 each one in its own run directory with its recipe from `configs/` as
 `recipe.yaml`; the scripts build the model from that file and reject unknown
 keys.

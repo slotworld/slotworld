@@ -127,7 +127,8 @@ datasets named below and osf.io).
   Granular). Training writes `output/slotworld_plan_<task>/` with `recipe.yaml`, `last.pth` and every
   tenth epoch as `epoch_XXXX.pth`. `--checkpoint` takes the directory (it loads `last.pth`) or one
   checkpoint file in it. To keep the exact PushT and Cube epochs of the paper when retraining, set
-  `ckpt_every_k: 1` in a copy of the recipe. The paper checkpoints: (link coming soon).
+  `ckpt_every_k: 1` in a copy of the recipe. The paper checkpoints will be
+  released at [huggingface.co/SlotWorld](https://huggingface.co/SlotWorld) (coming soon).
 - LeWM: the released weights above.
 - DINO-WM: trained by us from RGB only, on the same training episodes:
 

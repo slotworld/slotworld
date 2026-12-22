@@ -62,7 +62,7 @@ Demonstrations: `gaoyuezhou/patch-policy-datasets` on Hugging Face, revision `1b
 | `checkpoints/bc/blockpush_encoder/` | `last.pth` of the BlockPush SlotWorld model, `recipe.yaml` = `configs/bc/blockpush_encoder.yaml` |
 | `checkpoints/bc/{pusht,two_cube,blockpush}_policy.pt` | the trained policies behind the paper's numbers |
 
-The checkpoints above are downloads (link coming soon). The PushT encoder is the planning PushT model and can be
+The checkpoints above will be released at [huggingface.co/SlotWorld](https://huggingface.co/SlotWorld) (coming soon). The PushT encoder is the planning PushT model and can be
 retrained with `configs/paper/plan_pusht.yaml` (copy `recipe.yaml` and the epoch-618 checkpoint, saved as `last.pth`,
 from `output/slotworld_plan_pusht/` into `checkpoints/bc/pusht_encoder/`; see the planning README for keeping that
 epoch).
