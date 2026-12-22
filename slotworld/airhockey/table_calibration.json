@@ -1,0 +1,19 @@
+{
+  "pixel_per_metre_x": 170.20688680079326,
+  "pixel_offset_x": 62.263093435413225,
+  "pixel_per_metre_y": 170.44575165536057,
+  "pixel_offset_y": 35.39949107376614,
+  "samples": 9600,
+  "residual_px": {
+    "x": 0.4006799834348106,
+    "y": 0.6296548876783878
+  },
+  "table_metres": {
+    "x_low": -0.3658083089686301,
+    "x_high": 0.3803424631128678,
+    "y_low": -0.20768772896929413,
+    "y_high": 0.20886709454758187
+  },
+  "crop": "128x72, the crop the world model and the puck probe see",
+  "source": "measured mallet telemetry against colour-localized mallet centroids; mallet 1 is orange/left, mallet 2 blue/right"
+}

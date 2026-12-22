@@ -1,0 +1,5 @@
+# The MuJoCo Warp table (airhockey/sim/), on top of the repository's requirements.txt. The paper's simulator runs used
+# these versions with torch 2.11 (CUDA 12.8); the release checks ran them with torch 2.10.
+mujoco==3.17.0
+mujoco-warp==3.17.0
+warp-lang==1.18.0

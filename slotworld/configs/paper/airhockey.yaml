@@ -1,0 +1,72 @@
+# SlotWorld, real air hockey. The model used for every air hockey experiment in
+# the paper (video prediction, throughput, RL and planning).
+# N=4 slots, history H=10, lambda=0.3, clips of T=50 frames on the 72x128 table
+# region, squared-error reconstruction, predicts two steps ahead from histories
+# of at least 3 frames. Batch 32 per GPU on 4 GPUs (128 in total). The paper
+# checkpoint is epoch index 3130 (369,458 updates) of this 3200-epoch schedule.
+#
+#   torchrun --standalone --nproc_per_node 4 main.py --ddp \
+#       --config configs/sa-episodic.py --recipe configs/paper/airhockey.yaml
+
+args:
+  seed: 1113
+  dataset: languagetable
+  data_dir: data/airhockey_real_h5_128
+  save_dir: output
+  ckpt_dir_name: slotworld_airhockey
+
+  num_slots: 4
+  slot_dim: 256
+  token_dim: 64
+  num_iter: 3
+  slot_attn_heads: 4
+  enc_channels: [64, 64, 64, 64]
+  dec_channels: [128, 128, 128, 128]
+  decoder_broadcast_size: [5, 8]
+  decoder_output_size: [72, 128]
+
+  action_dim: 4
+  dynamics_history_len: 10
+  dynamics_min_history_len: 3
+  dynamics_pred_len: 2
+  dynamics_d_model: 384
+  dynamics_num_layers: 7
+  dynamics_num_heads: 8
+  dynamics_ffn_dim: 1536
+  consistency_weight: 0.3
+  slot_noise_scale: 0.01
+  dynamics_dropout: 0.1
+  recon_weight: 1.0
+  recon_loss_type: mse
+  val_image_metrics: [psnr, ssim]
+  val_video_samples: 1
+  val_video_fps: 60
+  val_video_frames: 1200
+  dynamics_cond_len: 10
+
+  lr: 0.001
+  warmup_steps: 5000
+  weight_decay: 0.005
+  grad_guard: adaptive   # the rule this paper model was trained with
+
+cfg:
+  num_epoch: 3200
+  val_num_epoch: 20
+  batch_size_train: 32
+  batch_size_val: 8
+  num_worker_train: 8
+  num_worker_val: 4
+
+  dataset_train:
+    seq_len: 50
+    img_size: [72, 128]
+    crop_box: [0, 28, 128, 100]
+    window_stride: 40
+    include_last_window: true
+
+  dataset_val:
+    seq_len: 50
+    img_size: [72, 128]
+    crop_box: [0, 28, 128, 100]
+    window_stride: 40
+    include_last_window: true

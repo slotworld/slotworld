@@ -1,0 +1,77 @@
+# SlotWorld planning model (goal-conditioned CEM planning, 224x224 frames,
+# one model step = 5 raw actions (one push on Granular), H=3, T=6).
+# PushT: N=3, lr 5e-4, batch 128 per GPU on 2 GPUs (256 in total), 800 epochs; paper checkpoint epoch 618.
+#
+#   torchrun --standalone --nproc_per_node 2 main.py --ddp \
+#       --config configs/sa-episodic.py --recipe configs/paper/plan_pusht.yaml
+
+args:
+  action_dim: 10
+  grad_guard: adaptive   # the rule this paper model was trained with
+  ckpt_dir_name: slotworld_plan_pusht
+  ckpt_every_k: 10
+  consistency_weight: 1.0
+  data_dir: data/lewm_pusht
+  dataset: lewm_pusht
+  dec_channels:
+  - 128
+  - 128
+  - 128
+  - 128
+  decoder_broadcast_size:
+  - 14
+  - 14
+  decoder_output_size:
+  - 224
+  - 224
+  dynamics_cond_len: 3
+  dynamics_d_model: 384
+  dynamics_dropout: 0.1
+  dynamics_ffn_dim: 1536
+  dynamics_history_len: 3
+  dynamics_min_history_len: 3
+  dynamics_num_heads: 8
+  dynamics_num_layers: 7
+  dynamics_pred_len: 2
+  enc_channels:
+  - 64
+  - 64
+  - 64
+  - 64
+  lr: 0.0005
+  num_iter: 3
+  num_slots: 3
+  recon_loss_type: mse
+  recon_weight: 1.0
+  save_dir: output
+  seed: 42
+  slot_attn_heads: 4
+  slot_dim: 256
+  slot_noise_scale: 0.01
+  token_dim: 64
+  val_image_metrics:
+  - psnr
+  - ssim
+  val_video_fps: 10
+  val_video_frames: 40
+  val_video_samples: 1
+  warmup_steps: 5000
+  weight_decay: 0.005
+cfg:
+  batch_size_train: 128
+  batch_size_val: 32
+  dataset_train:
+    frameskip: 5
+    img_size: 224
+    seq_len: 6
+  dataset_val:
+    frameskip: 5
+    img_size: 224
+    seq_len: 6
+  num_epoch: 800
+  num_worker_train: 14
+  num_worker_val: 4
+  prefetch_factor: 6
+  train_samples_per_epoch: 128000
+  val_num_epoch: 10
+  val_samples: 1280

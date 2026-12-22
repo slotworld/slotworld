@@ -1,0 +1,31 @@
+# Behavior cloning on PushT (paper: Sec. 4 "Slots as a backbone for behavior cloning" and the appendix table
+# "Behavior cloning with frozen visual backbones", PushT column, 0.714 final coverage).
+# Patch Policy's VQ-BeT with its released PushT recipe (train_pusht_1gpu), DINOv2 patch tokens replaced by the 3 slots
+# of the frozen SlotWorld planning model for PushT (configs/paper/plan_pusht.yaml, epoch 618).
+#
+#   python -m bc.pusht train --recipe configs/bc/pusht.yaml --out output/bc/pusht
+
+encoder: checkpoints/bc/pusht_encoder          # last.pth + recipe.yaml of the PushT planning model
+data: data/patch_policy/pusht_dataset          # pusht_dataset.zip of gaoyuezhou/patch-policy-datasets, unpacked
+features: data/patch_policy/pusht_features     # slot cache, written on first use
+seed: 42
+episodes: 206                                  # demonstrations; a seed-42 permutation picks 185 for training
+train_episodes: 185
+eval_every: 10                                 # epochs between validation loss, last.pth and monitoring episodes
+monitor_seed: 42                               # checkpoint selection: episodes seeded 42..141
+monitor_episodes: 100
+final_seed: 20000                              # end of training: the selected checkpoint on seeds 20000..20099
+final_episodes: 100
+policy:
+  views: 1
+  act_dim: 2                                   # absolute target position of the agent
+  history: 5                                   # frames
+  chunk: 5                                     # commands predicted per step; the last 5 chunks are averaged
+  act_scale: 500
+  offset_loss_multiplier: 10
+  vq_iters: 1000                               # action VQ-VAE epochs, fitted after the first policy epoch
+optim:
+  epochs: 400
+  batch: 8
+  lr: 5.5e-5
+  weight_decay: 2.0e-4

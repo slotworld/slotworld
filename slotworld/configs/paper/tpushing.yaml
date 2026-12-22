@@ -1,0 +1,66 @@
+# SlotWorld, T-Pushing (real bimanual robot, video prediction).
+# Values follow the paper (Supplementary, Implementation details).
+# Squared-error reconstruction only (mu = 0), as in the paper's video-prediction table.
+# Scored checkpoint: best_loss/1919.pth (0-based epoch index).
+# For the perceptual variant (used for Mug Grasping), set recon_loss_type: mse_lpips and lpips_weight: 0.1.
+#
+#   python main.py --config configs/sa-mujoco.py --recipe configs/paper/tpushing.yaml
+
+args:
+  seed: 42
+  dataset: mujoco
+  data_dir: data/iws/pusht
+  save_dir: output
+  ckpt_dir_name: slotworld_tpushing
+
+  num_slots: 4
+  slot_dim: 256
+  token_dim: 64
+  num_iter: 3
+  slot_attn_heads: 4
+  enc_channels: [64, 64, 64, 64]
+  dec_channels: [128, 128, 128, 128]
+
+  action_dim: 4
+  dynamics_history_len: 4
+  dynamics_pred_len: 1
+  dynamics_d_model: 384
+  dynamics_num_layers: 7
+  dynamics_num_heads: 8
+  dynamics_ffn_dim: 1536
+  consistency_weight: 1.0
+  slot_noise_scale: 0.01
+  dynamics_dropout: 0.1
+
+  recon_weight: 1.0
+  recon_loss_type: mse
+  val_image_metrics: [psnr, ssim, lpips]
+
+  lr: 0.001
+  warmup_steps: 5000
+  weight_decay: 0.005
+  grad_guard: legacy   # the paper model was trained with the legacy clip rule
+  legacy_rng_order: true   # the random-number order this model was trained with; a rerun matches its first-epoch loss
+  ckpt_every_k: 50
+
+cfg:
+  num_epoch: 2000
+  val_num_epoch: 10
+  batch_size_train: 16
+  batch_size_val: 16
+  num_worker_train: 8
+  num_worker_val: 4
+
+  dataset_train:
+    seq_len: 20
+    img_size: 128
+    camera_key: camera_1_color
+    skip_idx: 20
+    action_primitive: bimanual_push
+
+  dataset_val:
+    seq_len: 20
+    img_size: 128
+    camera_key: camera_1_color
+    skip_idx: 20
+    action_primitive: bimanual_push

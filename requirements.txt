@@ -1,0 +1,23 @@
+# Core (training, evaluation, visualisation, fast kernels, RL inside SlotWorld).
+# Tested with Python 3.12, PyTorch 2.10 and CUDA 12.8.
+torch==2.10.0
+torchvision==0.25.0
+numpy==2.4.3
+scipy==1.17.1
+h5py==3.14.0
+hdf5plugin==7.1.0
+einops==0.8.2
+piqa==1.3.2
+pyyaml==6.0.3
+tqdm==4.67.3
+pillow==12.1.1
+imageio==2.37.3
+imageio-ffmpeg==0.6.0
+matplotlib==3.10.8
+opencv-python-headless==5.1.0.95
+# Optional: experiment tracking (disabled unless --wandb_project is given).
+wandb==0.25.1
+# The forward-kinematics action cache of the bimanual datasets
+# (scripts/precompute_fk_actions.py) needs more packages; see "Data" in README.md.
+# The planning evaluation and behavior cloning use their own environments;
+# see slotworld/scripts/PLANNING.md and slotworld/bc/README.md.

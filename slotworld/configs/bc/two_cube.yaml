@@ -1,0 +1,35 @@
+# Behavior cloning on two-cube stacking (paper: appendix table "Behavior cloning with frozen visual backbones", Cube
+# column, 0.77 cubes placed out of 2 on the checkpoint-selection seeds; 0.63 on the held-out seeds). Patch Policy's
+# VQ-BeT with its train_cube recipe, DINOv2 patch tokens replaced by the 5 slots of a frozen SlotWorld model trained on
+# the two-cube demonstrations (epoch 170).
+#
+#   python -m bc.two_cube cache --recipe configs/bc/two_cube.yaml
+#   python -m bc.two_cube train --recipe configs/bc/two_cube.yaml --out output/bc/two_cube
+
+encoder: checkpoints/bc/two_cube_encoder        # last.pth + recipe.yaml of the two-cube SlotWorld model
+data: data/patch_policy/cube_dataset.zip        # cube_dataset.zip of gaoyuezhou/patch-policy-datasets (or the unpacked dir)
+tokens: data/patch_policy/two_cube_tokens       # slot cache (float16), written by `cache`
+splits: configs/bc/two_cube_splits.json         # 495 training / 55 validation demonstrations
+seed: 42
+eval_every: 10                                  # epochs between validation loss and monitoring episodes
+monitor_seed: 10000                             # checkpoint selection: episodes seeded 10000..10099
+monitor_episodes: 100
+final_seed: 20000                               # end of training: the selected checkpoint on seeds 20000..20099
+final_episodes: 100
+n_env: 25                                       # simulators in parallel
+sdpa: true                                      # GPT attention through memory-efficient SDPA (same block-causal mask)
+bf16: true                                      # policy forward/backward under bf16 autocast
+policy:
+  views: 1
+  act_dim: 5
+  history: 5                                    # frames
+  chunk: 5                                      # commands predicted per step; the last 5 chunks are averaged
+  act_scale: 500
+  offset_loss_multiplier: 10
+  vq_iters: 1000                                # action VQ-VAE epochs, fitted on all training chunks before training
+optim:
+  epochs: 200
+  batch: 128
+  micro_batch: 16                               # gradient accumulation chunk
+  lr: 5.5e-5
+  weight_decay: 2.0e-4

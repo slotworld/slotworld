@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+output/
+data/
+checkpoints/
+external/
+wandb/
+*.pth
+*.pt
+*.mp4
+.DS_Store
+wandb_api_key
+third_party/

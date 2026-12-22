@@ -1,0 +1,18 @@
+# Behavior cloning on BlockPush (paper: Sec. 4 "Slots as a backbone for behavior cloning" and the appendix table
+# "Behavior cloning with frozen visual backbones", BlockPush column, 1.73 blocks placed out of 2).
+# Patch Policy's VQ-BeT with its BlockPush recipe (train_blockpush: 2 views, 3 frames, 1 action, lr 1e-4, batch 32,
+# 150 epochs), DINOv2 patch tokens replaced by 5 slots per view of a frozen SlotWorld model trained on the BlockPush
+# demonstrations (epoch 170). Only evaluation of the trained policy is released (bc/README.md).
+#
+#   python -m bc.blockpush --recipe configs/bc/blockpush.yaml --policy checkpoints/bc/blockpush_policy.pt --seed 20000
+
+encoder: checkpoints/bc/blockpush_encoder       # last.pth + recipe.yaml of the BlockPush SlotWorld model
+n_env: 25                                       # simulators in parallel
+policy:
+  views: 2
+  act_dim: 2
+  history: 3                                    # frames
+  chunk: 1                                      # one action per step, executed directly
+  act_scale: 1
+  offset_loss_multiplier: 100
+  vq_iters: 300

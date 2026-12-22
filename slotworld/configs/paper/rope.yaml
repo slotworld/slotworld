@@ -1,0 +1,63 @@
+# SlotWorld, Rope Routing (real bimanual robot, video prediction).
+# Settings of the paper model: batch 16, 500 epochs, squared-error reconstruction only (mu = 0).
+# For the perceptual variant (used for Mug Grasping), set recon_loss_type: mse_lpips and lpips_weight: 0.1.
+#
+#   python main.py --config configs/sa-mujoco.py --recipe configs/paper/rope.yaml
+
+args:
+  seed: 42
+  dataset: mujoco
+  data_dir: data/iws/bimanual_rope
+  save_dir: output
+  ckpt_dir_name: slotworld_rope
+
+  num_slots: 5
+  slot_dim: 256
+  token_dim: 64
+  num_iter: 3
+  slot_attn_heads: 4
+  enc_channels: [64, 64, 64, 64]
+  dec_channels: [128, 128, 128, 128]
+
+  action_dim: 8
+  dynamics_history_len: 4
+  dynamics_pred_len: 1
+  dynamics_d_model: 384
+  dynamics_num_layers: 7
+  dynamics_num_heads: 8
+  dynamics_ffn_dim: 1536
+  consistency_weight: 1.0
+  slot_noise_scale: 0.01
+  dynamics_dropout: 0.1
+
+  recon_weight: 1.0
+  recon_loss_type: mse
+  val_image_metrics: [psnr]
+
+  lr: 0.001
+  warmup_steps: 5000
+  weight_decay: 0.005
+  grad_guard: adaptive   # the rule this paper model was trained with
+  ckpt_every_k: 50
+
+cfg:
+  num_epoch: 500
+  val_num_epoch: 10
+  batch_size_train: 16
+  batch_size_val: 16
+  num_worker_train: 8
+  num_worker_val: 4
+
+  dataset_train:
+    seq_len: 20
+    img_size: 128
+    camera_key: camera_0_color
+    skip_idx: 10
+    action_primitive: bimanual_rope
+
+  dataset_val:
+    seq_len: 20
+    img_size: 128
+    camera_key: camera_0_color
+    skip_idx: 10
+    action_primitive: bimanual_rope

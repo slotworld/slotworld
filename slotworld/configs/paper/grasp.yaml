@@ -1,0 +1,65 @@
+# SlotWorld, Mug Grasping (real bimanual robot, video prediction).
+# Values follow the paper (Supplementary, Implementation details).
+# Uses the perceptual term (mu = 0.1, LPIPS with VGG features), as in the paper.
+#
+#   python main.py --config configs/sa-mujoco.py --recipe configs/paper/grasp.yaml
+
+args:
+  seed: 42
+  dataset: mujoco
+  data_dir: data/iws/single_grasp
+  save_dir: output
+  ckpt_dir_name: slotworld_grasp
+
+  num_slots: 5
+  slot_dim: 256
+  token_dim: 64
+  num_iter: 3
+  slot_attn_heads: 4
+  enc_channels: [64, 64, 64, 64]
+  dec_channels: [128, 128, 128, 128]
+
+  action_dim: 4
+  dynamics_history_len: 4
+  dynamics_pred_len: 1
+  dynamics_d_model: 384
+  dynamics_num_layers: 7
+  dynamics_num_heads: 8
+  dynamics_ffn_dim: 1536
+  consistency_weight: 1.0
+  slot_noise_scale: 0.01
+  dynamics_dropout: 0.1
+
+  recon_weight: 1.0
+  recon_loss_type: mse_lpips
+  lpips_weight: 0.1
+  val_image_metrics: [psnr, ssim, lpips]
+
+  lr: 0.001
+  warmup_steps: 5000
+  weight_decay: 0.005
+  grad_guard: legacy   # the rule this paper model was trained with
+  ckpt_every_k: 50
+  legacy_rng_order: true   # the random-number order this model was trained with
+
+cfg:
+  num_epoch: 1000
+  val_num_epoch: 10
+  batch_size_train: 16
+  batch_size_val: 16
+  num_worker_train: 8
+  num_worker_val: 4
+
+  dataset_train:
+    seq_len: 20
+    img_size: 128
+    camera_key: camera_0_color
+    skip_idx: 20
+    action_primitive: single_grasp
+
+  dataset_val:
+    seq_len: 20
+    img_size: 128
+    camera_key: camera_0_color
+    skip_idx: 20
+    action_primitive: single_grasp

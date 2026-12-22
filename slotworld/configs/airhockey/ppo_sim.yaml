@@ -1,0 +1,53 @@
+# PPO self-play in the MuJoCo Warp twin of the real table: the paper's simulator ("MuJoCo") policy, trained on the true
+# state with the same rules, rewards, opponents and PPO settings as the SlotWorld policy (configs/airhockey/ppo_slotworld.yaml).
+# Trained on one RTX 5090 with
+#   python -m airhockey.sim.train_ppo --recipe configs/airhockey/ppo_sim.yaml --seed 0 --max-steps 32e6 \
+#       --save-steps 491520 983040 1966080 4030464 7962624 16023552 32047104 --out output/airhockey/ppo_sim
+# One iteration = envs x rollout x repeat = 98,304 environment steps (frames). The table's physics constants are in
+# airhockey/sim/scene.py.
+
+envs: 4096              # parallel rallies
+rollout: 6              # decisions per rally per iteration
+repeat: 4               # frames per decision (15 Hz at 60 Hz frames)
+gamma: 0.995            # per frame
+lam: 0.9025
+lr: 0.001
+lr_max: 0.01
+desired_kl: 0.01        # adaptive learning rate (x or / 1.5 per minibatch)
+epochs: 5
+minibatches: 4
+clip: 0.2
+value_clip: 0.2
+vf_coef: 1.0
+ent_coef: 0.0
+max_grad: 1.0
+hidden: 256             # actor: 3 layers of 256 (Linear, LayerNorm, SiLU)
+layers: 3
+critic_hidden: 512
+init_std: 0.5           # fixed exploration std: min_std = max_std
+min_std: 0.5
+max_std: 0.5
+mirror_actions: true    # the right player sees the table rotated by 180 degrees and acts in that frame
+possession_obs: true    # the possession timer as an input (36 inputs: 35 states + possession)
+# Opponents: 60% the live policy (both sides train), 40% a snapshot; a snapshot of the actor every 10 iterations
+# into a pool of 50, 8 snapshot nets in play, one replaced every 2 iterations.
+p_live: 0.6
+p_pool: 0.4
+pool_size: 50
+opponent_slots: 8
+snapshot_every: 10
+slot_refresh_every: 2
+# Potential-based shaping, annealed linearly to zero over shaping_anneal_minutes of the schedule clock
+# (steps / steps_per_minute), as for the SlotWorld policy.
+shaping: 0.5
+approach: 1.0
+approach_own_half: true
+shaping_anneal_minutes: 30.0
+schedule_steps_per_minute: 3300000.0
+# Environment
+speed_scale: 0.8        # a mallet target moves at most 0.8 x the recorded per-frame mallet speed
+possession_s: 15.0
+stuck_s: 4.0
+centre_band: 0.15
+puck_speed_cap: 0.95    # m/s: the fastest of 6,175 recorded mallet hits sent the puck at 0.945 m/s (env.py)
+mallet_catchup: 1.0     # a mallet behind its target moves at most the recorded per-frame speed

@@ -1,0 +1,100 @@
+# SlotWorld 3D, Cloth (paper, Sec. "Extension to 3D world modeling", Table "3D world modeling": the row
+# reported for this task). Continues the finished run of configs/voxel3d/cloth.yaml for 120 more epochs with the same
+# recipe, peak learning rates 0.3x, and the image head trained jointly from the first epoch.
+#   torchrun --nproc_per_node 2 -m voxel3d.train --recipe configs/voxel3d/cloth_continue.yaml --out output/voxel3d/cloth_continue --ddp
+
+args:
+  seed: 42
+  data_dir: data/3dws/cloth_vox128
+  action_dim: 14
+  image_channels: 4                  # occupancy + RGB
+
+  # encoder: 3D convolutions, tokens on the last feature grid
+  enc_channels: [32, 64, 64, 64]
+  enc_strides: [2, 2, 2, 1]
+  enc_kernel: 3
+  token_dim: 64
+
+  # Slot Attention
+  num_slots: 4
+  slot_dim: 256
+  num_iter: 3
+  slot_attn_heads: 4
+
+  # decoder: per-slot spatial broadcast, residual upsampling, softmax blend over slots
+  dec_channels: [128, 64, 32, 16]
+  decoder_broadcast_size: [8, 4, 8]
+  decoder_output_size: [128, 64, 128]
+  decoder_slot_scale: 16.0
+  decoder_kernel_size: 3
+  decoder_res_blocks: 2
+  decoder_norm_groups: 8
+  decoder_residual_scale: 0.1
+  decoder_chunk_size: 8              # slot grids per decoder call
+  decoder_checkpoint_chunks: true
+  decoder_channels_last: true
+
+  # dynamics
+  dynamics_d_model: 384
+  dynamics_num_layers: 7
+  dynamics_num_heads: 8
+  dynamics_ffn_dim: 1536
+  dynamics_dropout: 0.1
+  dynamics_history_len: 4
+  dynamics_min_history_len: 1
+  dynamics_pred_len: 2
+  slot_noise_scale: 0.01
+
+  # losses
+  train_decode_frames: 10            # frames of each clip decoded per step
+  recon_weight: 1.0
+  consistency_weight: 1.0
+  voxel_pos_weight: 8.0
+  voxel_color_weight: 1.0
+  voxel_object_weight: 9.0
+  voxel_class_dilate: 1
+
+  # image head (Gaussians of the decoded voxels, drawn into the recorded cameras over the scanned room)
+  render_weight: 1.0
+  render_depth_weight: 0.5
+  render_room: data/3dws/hub/checkpoints/background/scan_room.pt
+  render_children: 16
+  render_hidden: 1024
+  render_max_seeds: 60000
+  render_pred_fraction: 0.0
+  render_start_epoch: 0              # image loss from this epoch (head only)
+  render_joint_epoch: 0             # image loss also trains the model from this epoch
+
+  # optimisation
+  lr: 3.0e-4
+  render_lr: 6.0e-5
+  render_bg_lr: 6.0e-4
+  weight_decay: 0.005
+  warmup_steps: 2000
+  init_model: output/voxel3d/cloth/last.pth      # model, image head and room of the first stage
+
+cfg:
+  num_epoch: 120
+  val_num_epoch: 5
+  ckpt_every_k: 20
+  batch_size_train: 4                # per GPU
+  batch_size_val: 2
+  num_worker_train: 10
+  num_worker_val: 3
+  prefetch_factor: 2
+  train_samples_per_epoch: 4000
+  val_samples: 256
+  dataset_train:
+    seq_len: 20
+    window_stride: 5
+    render_dir: data/3dws/hub/data/processed/cloth
+    render_depth_dir: data/3dws/cloth_render_depth
+    render_cameras: [0, 1, 2, 3, 4]
+    render_cams_per_clip: 1
+  dataset_val:
+    seq_len: 20
+    window_stride: 10
+    render_dir: data/3dws/hub/data/processed/cloth
+    render_depth_dir: data/3dws/cloth_render_depth
+    render_cameras: [0, 1, 2, 3, 4]
+    render_cams_per_clip: 1
